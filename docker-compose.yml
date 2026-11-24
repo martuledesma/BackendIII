@@ -1,0 +1,19 @@
+# Alternativa a `docker run`: docker compose up --build
+# Usa las variables de .env.production y guarda logs y uploads en volúmenes,
+# para que no se pierdan al recrear el contenedor.
+services:
+  api:
+    build: .
+    image: shipnow-api
+    container_name: shipnow-api
+    env_file: .env.production
+    ports:
+      - "8080:8080"
+    volumes:
+      - shipnow-logs:/app/logs
+      - shipnow-uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  shipnow-logs:
+  shipnow-uploads:

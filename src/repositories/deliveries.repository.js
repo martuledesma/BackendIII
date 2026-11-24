@@ -9,13 +9,20 @@ const COURIER_FIELDS = 'firstName lastName email role courierProfile'
 const isValidId = (id) => mongoose.isValidObjectId(id)
 
 export const deliveriesRepository = {
-  getAll: async (filters = {}) => {
-    return DeliveryModel
-      .find(filters)
-      .populate('order', ORDER_FIELDS)
-      .populate('courier', COURIER_FIELDS)
-      .sort({ createdAt: -1 })
-      .lean()
+  // Listado paginado. Sin los comprobantes (se consultan con GET /api/deliveries/:did/proofs).
+  getAll: async (filters = {}, { skip, limit }) => {
+    const [items, total] = await Promise.all([
+      DeliveryModel.find(filters)
+        .select('-proofs')
+        .populate('order', ORDER_FIELDS)
+        .populate('courier', COURIER_FIELDS)
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      DeliveryModel.countDocuments(filters)
+    ])
+    return { items, total }
   },
 
   getById: async (id) => {

@@ -7,13 +7,16 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "NODE_ENV=test mocha"
+    "test": "NODE_ENV=test mocha",
+    "docker:build": "docker build -t shipnow-api .",
+    "docker:run": "docker run --rm --name shipnow-api -p 8080:8080 --env-file .env.production shipnow-api"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "dependencies": {
     "@faker-js/faker": "^9.9.0",
+    "compression": "^1.8.1",
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
     "mongoose": "^8.8.1",

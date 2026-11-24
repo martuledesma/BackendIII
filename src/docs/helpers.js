@@ -14,7 +14,8 @@ const STATUS_DESCRIPTIONS = Object.freeze({
   409: 'Conflicto con el estado actual de los datos',
   413: 'El archivo supera el tamaño máximo',
   415: 'Tipo de archivo no permitido',
-  500: 'Error interno del servidor'
+  500: 'Error interno del servidor',
+  503: 'Servicio no disponible'
 })
 
 // Mensajes y detalles de ejemplo con el formato que devuelve realmente la API.
@@ -52,6 +53,9 @@ const SAMPLE_ERRORS = Object.freeze({
   INVALID_FILE_TYPE: { message: 'Tipo de archivo no permitido (text/plain, .txt). Se aceptan: PDF, JPG, PNG', details: { mimeType: 'text/plain', extension: '.txt', allowed: ['PDF', 'JPG', 'PNG'] } },
   DOCUMENT_NOT_FOUND: { message: 'No existe el documento 6739f1c2a8b4e5d6f7a8b9c1 en el usuario 6739f1c2a8b4e5d6f7a8b9c0', details: { entity: 'el usuario', entityId: '6739f1c2a8b4e5d6f7a8b9c0', documentId: '6739f1c2a8b4e5d6f7a8b9c1' } },
   FILE_SAVE_FAILED: { message: 'No se pudo guardar el archivo', details: { reason: 'EACCES: permission denied' } },
+  INVALID_PAGINATION: { message: '"limit" debe ser un entero entre 1 y 50 (se recibió "1000")', details: { field: 'limit', value: '1000', min: 1, max: 50 } },
+  REQUEST_TOO_LARGE: { message: 'El cuerpo JSON supera el tamaño máximo de 100kb', details: { limit: '100kb' } },
+  DATABASE_UNAVAILABLE: { message: 'La API está activa pero no tiene conexión con la base de datos', details: { status: 'degraded', environment: 'production', version: '1.0.0', uptime: 120, timestamp: '2026-11-23T22:00:00.000Z', database: 'disconnected' } },
   ROUTE_NOT_FOUND: { message: 'Ruta no encontrada: GET /api/no-existe', details: { method: 'GET', path: '/api/no-existe' } }
 })
 
@@ -121,6 +125,12 @@ export const successResponse = (description, payloadSchema, example) => ({
 })
 
 export const arrayOf = (name) => ({ type: 'array', items: ref(name) })
+
+// Payload de un listado paginado: { items: [<schema>], pagination: Pagination }
+export const paginatedOf = (name) => ({
+  type: 'object',
+  properties: { items: arrayOf(name), pagination: ref('Pagination') }
+})
 
 export const jsonBody = (schemaName, example, required = true) => ({
   required,

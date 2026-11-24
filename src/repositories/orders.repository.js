@@ -8,12 +8,13 @@ const USER_PUBLIC_FIELDS = 'firstName lastName email role'
 const isValidId = (id) => mongoose.isValidObjectId(id)
 
 export const ordersRepository = {
-  getAll: async (filters = {}) => {
-    return OrderModel
-      .find(filters)
-      .populate('user', USER_PUBLIC_FIELDS)
-      .sort({ createdAt: -1 })
-      .lean()
+  // Listado paginado: devuelve una página de documentos y el total que cumple el filtro.
+  getAll: async (filters = {}, { skip, limit }) => {
+    const [items, total] = await Promise.all([
+      OrderModel.find(filters).populate('user', USER_PUBLIC_FIELDS).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).lean(),
+      OrderModel.countDocuments(filters)
+    ])
+    return { items, total }
   },
 
   getById: async (id) => {

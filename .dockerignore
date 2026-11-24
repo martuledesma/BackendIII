@@ -1,0 +1,35 @@
+# Lo que NO se copia a la imagen Docker (contexto de build).
+
+# Dependencias: se instalan dentro de la imagen con npm ci
+node_modules
+npm-debug.log*
+
+# Variables de entorno y secretos: llegan al ejecutar el contenedor, nunca dentro de la imagen
+.env
+.env.*
+
+# Git y configuración local
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+
+# Archivos generados por la app
+logs
+uploads
+coverage
+*.log
+tmp
+temp
+*.tmp
+
+# Tests y herramientas de desarrollo (no se usan en producción)
+tests
+.mocharc.json
+
+# Docker y documentación
+Dockerfile
+.dockerignore
+docker-compose.yml
+README.md

@@ -2,13 +2,14 @@
 // Recibe cualquier error que llegue vía next(error), lo normaliza a un AppError
 // y responde siempre con la misma estructura.
 import { config, logger } from '../config/index.js'
-import { RESPONSE_STATUS, HTTP_STATUS } from '../constants/index.js'
+import { RESPONSE_STATUS, HTTP_STATUS, REQUEST_LIMITS } from '../constants/index.js'
 import {
   ERRORS,
   AppError,
   InvalidJsonError,
   RouteNotFoundError,
-  DuplicateResourceError
+  DuplicateResourceError,
+  RequestTooLargeError
 } from '../errors/index.js'
 
 const MONGO_ERROR_NAMES = ['MongoServerError', 'MongoNetworkError', 'MongooseServerSelectionError', 'MongoBulkWriteError']
@@ -19,6 +20,9 @@ const normalizeError = (err) => {
 
   // body-parser: JSON mal formado
   if (err.type === 'entity.parse.failed') return new InvalidJsonError()
+
+  // body-parser: body JSON más grande que REQUEST_LIMITS.JSON_BODY
+  if (err.type === 'entity.too.large') return new RequestTooLargeError(REQUEST_LIMITS.JSON_BODY)
 
   // Clave única duplicada (email, code, trackingCode...)
   if (err.code === 11000) return new DuplicateResourceError(Object.keys(err.keyValue ?? {}))

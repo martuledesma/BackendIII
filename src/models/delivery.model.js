@@ -24,6 +24,10 @@ const deliverySchema = new mongoose.Schema(
   { timestamps: true, versionKey: false }
 )
 
+// Índices para los filtros y el orden de los listados (order ya es único).
+deliverySchema.index({ status: 1, createdAt: -1 })
+deliverySchema.index({ courier: 1 })
+
 const DeliveryModel = mongoose.model('Delivery', deliverySchema)
 
 export default DeliveryModel

@@ -12,12 +12,13 @@ import {
   ProductCodeTakenError
 } from '../errors/index.js'
 import { isValidObjectId, findUnknownParams } from '../utils/validators.js'
+import { parsePagination, buildPage, PAGINATION_PARAMS } from '../utils/pagination.js'
 import { logger } from '../config/logger.js'
 
 const ENTITY = 'producto'
 const REQUIRED_FIELDS = ['title', 'code', 'price', 'category']
 const UPDATABLE_FIELDS = ['title', 'description', 'price', 'stock', 'category']
-const LIST_QUERY_PARAMS = ['includeOutOfStock', 'category']
+const LIST_QUERY_PARAMS = ['includeOutOfStock', 'category', ...PAGINATION_PARAMS]
 
 // Regla de negocio: el estado se deriva del stock, nunca lo decide el cliente.
 const resolveStatus = (stock) => (stock > 0 ? PRODUCT_STATUS.AVAILABLE : PRODUCT_STATUS.OUT_OF_STOCK)
@@ -52,7 +53,8 @@ export const productsService = {
     const filters = {}
     if (includeOutOfStock !== 'true') filters.status = PRODUCT_STATUS.AVAILABLE
     if (category) filters.category = category
-    return productsRepository.getAll(filters)
+    const pagination = parsePagination(query)
+    return buildPage(await productsRepository.getAll(filters, pagination), pagination)
   },
 
   getProductById: async (id) => findOrFail(id),

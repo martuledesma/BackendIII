@@ -1,6 +1,6 @@
 import { readdir, readFile, rm, access } from 'node:fs/promises'
 import { expect } from 'chai'
-import { api, expectSuccess, expectError } from './helpers/api.helper.js'
+import { api, expectSuccess, expectError, expectPage } from './helpers/api.helper.js'
 import { clearDatabase } from './helpers/db.helper.js'
 import { createCustomer, createCourier, createOrder, NON_EXISTENT_ID, INVALID_ID } from './helpers/fixtures.js'
 import { UPLOAD_DIRS } from '../src/config/multer.config.js'
@@ -206,8 +206,7 @@ describe('Uploads — carga de archivos (Multer)', () => {
     before(async () => {
       const order = await createOrder(customer._id)
       await api.patch(`/api/orders/${order._id}/status`).send({ status: ORDER_STATUS.CONFIRMED })
-      const deliveries = expectSuccess(await api.get('/api/deliveries'))
-      delivery = deliveries.find((d) => d.order._id === order._id)
+      ;[delivery] = expectPage(await api.get('/api/deliveries').query({ order: order._id }))
     })
 
     it('201: asocia el comprobante a la entrega (tipo por defecto DELIVERY_RECEIPT)', async () => {

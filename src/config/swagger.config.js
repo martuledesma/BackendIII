@@ -13,6 +13,7 @@ import { ordersPaths } from '../docs/paths/orders.docs.js'
 import { deliveriesPaths } from '../docs/paths/deliveries.docs.js'
 import { mocksPaths } from '../docs/paths/mocks.docs.js'
 import { loggerPaths } from '../docs/paths/logger.docs.js'
+import { healthPaths } from '../docs/paths/health.docs.js'
 import { uploadsPaths } from '../docs/paths/uploads.docs.js'
 
 const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
@@ -22,7 +23,11 @@ export const SWAGGER_ROUTES = Object.freeze({
   JSON: '/api/docs.json'
 })
 
-export const swaggerSpec = Object.freeze({
+// Tags de los endpoints internos: si están deshabilitados, no aparecen en la documentación,
+// así Swagger siempre refleja las rutas que realmente existen.
+const INTERNAL_TAGS = Object.freeze({ mocks: 'Mocks', loggerTest: 'Logger' })
+
+const fullSpec = {
   openapi: '3.0.3',
   info: {
     title: 'ShipNow API',
@@ -38,14 +43,19 @@ export const swaggerSpec = Object.freeze({
       '',
       `**Autenticación:** esta versión de la API no requiere autenticación.`,
       '',
+      '**Endpoints internos:** Mocks y Logger solo existen fuera de producción (ENABLE_MOCKS / ENABLE_LOGGER_TEST). Cuando están deshabilitados no aparecen en esta documentación.',
+      '',
+      '**Listados paginados:** GET /api/users, /orders, /deliveries y /products aceptan `page` y `limit` (máximo 50).',
+      '',
       `Cualquier ruta inexistente responde 404 con código \`ROUTE_NOT_FOUND\`. Los endpoints de mocks aceptan como máximo ${MOCK_LIMITS.MAX_QTY} registros por pedido.`
     ].join('\n'),
     contact: { name: 'Martina Ledesma', url: 'https://github.com/martuledesma/BackendIII' }
   },
   servers: [
-    { url: `http://localhost:${config.port}`, description: `Servidor local (${config.nodeEnv})` }
+    { url: config.publicUrl, description: `Servidor ${config.nodeEnv}` }
   ],
   tags: [
+    { name: 'Health', description: 'Estado de la API (para Docker, balanceadores y monitoreo)' },
     { name: 'Users', description: 'Usuarios: clientes (USER), repartidores (COURIER) y administradores (ADMIN)' },
     { name: 'Products', description: 'Catálogo de productos' },
     { name: 'Orders', description: 'Pedidos de los clientes' },
@@ -55,6 +65,7 @@ export const swaggerSpec = Object.freeze({
     { name: 'Logger', description: 'Herramienta interna para validar la configuración de logs. No es una funcionalidad del negocio.' }
   ],
   paths: {
+    ...healthPaths,
     ...usersPaths,
     ...productsPaths,
     ...ordersPaths,
@@ -64,7 +75,28 @@ export const swaggerSpec = Object.freeze({
     ...loggerPaths
   },
   components: { schemas, parameters }
-})
+}
+
+// Arma la especificación según los endpoints internos habilitados (config.features).
+export const buildSwaggerSpec = (features = config.features) => {
+  const hiddenTags = Object.entries(INTERNAL_TAGS)
+    .filter(([feature]) => !features[feature])
+    .map(([, tag]) => tag)
+
+  const paths = Object.fromEntries(
+    Object.entries(fullSpec.paths).filter(([, item]) =>
+      !Object.entries(item).some(([method, op]) => method !== 'parameters' && op.tags?.some((t) => hiddenTags.includes(t)))
+    )
+  )
+
+  return Object.freeze({
+    ...fullSpec,
+    tags: fullSpec.tags.filter((tag) => !hiddenTags.includes(tag.name)),
+    paths
+  })
+}
+
+export const swaggerSpec = buildSwaggerSpec()
 
 export const swaggerUiOptions = Object.freeze({
   customSiteTitle: 'ShipNow API · Documentación',

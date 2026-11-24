@@ -24,12 +24,13 @@ import {
   CourierNotAssignedError
 } from '../errors/index.js'
 import { isValidObjectId, findUnknownParams } from '../utils/validators.js'
+import { parsePagination, buildPage, PAGINATION_PARAMS } from '../utils/pagination.js'
 import { generateTrackingCode } from '../utils/tracking-code.js'
 
 const ENTITY = 'pedido'
 const VALID_STATUSES = Object.values(ORDER_STATUS)
 const VALID_PRIORITIES = Object.values(ORDER_PRIORITY)
-const LIST_QUERY_PARAMS = ['status', 'priority']
+const LIST_QUERY_PARAMS = ['status', 'priority', 'user', ...PAGINATION_PARAMS]
 const REQUIRED_FIELDS = ['user', 'items', 'shippingAddress']
 const ADDRESS_FIELDS = ['street', 'city', 'province', 'zipCode']
 
@@ -113,19 +114,22 @@ export const ordersService = {
     const unknown = findUnknownParams(query, LIST_QUERY_PARAMS)
     if (unknown.length) throw new InvalidQueryParamError(unknown, LIST_QUERY_PARAMS)
 
-    const { status, priority } = query
+    const { status, priority, user } = query
     if (status !== undefined && !VALID_STATUSES.includes(status)) {
       throw new InvalidStatusError(ENTITY, status, VALID_STATUSES)
     }
     if (priority !== undefined && !VALID_PRIORITIES.includes(priority)) {
       throw new InvalidPriorityError(priority, VALID_PRIORITIES)
     }
+    if (user !== undefined && !isValidObjectId(user)) throw new InvalidIdError('usuario', user)
 
     const filters = {}
     if (status) filters.status = status
     if (priority) filters.priority = priority
-    logger.debug(`Consultando pedidos con filtros ${JSON.stringify(filters)}`)
-    return ordersRepository.getAll(filters)
+    if (user) filters.user = user
+    const pagination = parsePagination(query)
+    logger.debug(`Consultando pedidos con filtros ${JSON.stringify(filters)} (página ${pagination.page}, límite ${pagination.limit})`)
+    return buildPage(await ordersRepository.getAll(filters, pagination), pagination)
   },
 
   getOrderById: async (id) => findOrderOrFail(id),

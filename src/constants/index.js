@@ -58,6 +58,20 @@ export const DELIVERY_DEFAULTS = Object.freeze({
   TRACKING_LENGTH: 10
 })
 
+// ---------- Performance ----------
+
+// Paginación de los listados (GET /api/users, /orders, /deliveries, /products).
+export const PAGINATION = Object.freeze({
+  DEFAULT_PAGE: 1,
+  DEFAULT_LIMIT: 10,
+  MAX_LIMIT: 50
+})
+
+// Tamaño máximo de un body JSON (los archivos tienen su propio límite en UPLOAD_LIMITS).
+export const REQUEST_LIMITS = Object.freeze({
+  JSON_BODY: '100kb'
+})
+
 // ---------- Carga de archivos ----------
 
 // Tipos de archivo aceptados. La firma (magic bytes) se compara con el contenido real del archivo,
@@ -160,6 +174,7 @@ export const HTTP_STATUS = Object.freeze({
   CONFLICT: 409,
   PAYLOAD_TOO_LARGE: 413,
   UNSUPPORTED_MEDIA_TYPE: 415,
+  SERVICE_UNAVAILABLE: 503,
   INTERNAL_SERVER_ERROR: 500
 })
 

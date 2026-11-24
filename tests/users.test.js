@@ -1,5 +1,5 @@
 import { expect } from 'chai'
-import { api, expectSuccess, expectError } from './helpers/api.helper.js'
+import { api, expectSuccess, expectError, expectPage } from './helpers/api.helper.js'
 import { clearDatabase } from './helpers/db.helper.js'
 import { buildUser, createCustomer, createCourier, NON_EXISTENT_ID, INVALID_ID } from './helpers/fixtures.js'
 import { USER_ROLES, VEHICLE_TYPES } from '../src/constants/index.js'
@@ -18,7 +18,7 @@ describe('Users — /api/users', () => {
 
   describe('GET /api/users', () => {
     it('200: lista los usuarios con su estructura y sin contraseña', async () => {
-      const users = expectSuccess(await api.get('/api/users'))
+      const users = expectPage(await api.get('/api/users'))
 
       expect(users).to.be.an('array')
       expect(users.length).to.be.at.least(2)
@@ -31,14 +31,14 @@ describe('Users — /api/users', () => {
     })
 
     it('200: filtra por rol y solo los COURIER tienen courierProfile', async () => {
-      const couriers = expectSuccess(await api.get('/api/users').query({ role: USER_ROLES.COURIER }))
+      const couriers = expectPage(await api.get('/api/users').query({ role: USER_ROLES.COURIER }))
       expect(couriers.map((u) => u._id)).to.include(courier._id)
       couriers.forEach((u) => {
         expect(u.role).to.equal(USER_ROLES.COURIER)
         expect(Object.values(VEHICLE_TYPES)).to.include(u.courierProfile.vehicle)
       })
 
-      const customers = expectSuccess(await api.get('/api/users').query({ role: USER_ROLES.USER }))
+      const customers = expectPage(await api.get('/api/users').query({ role: USER_ROLES.USER }))
       expect(customers.map((u) => u._id)).to.include(customer._id)
       expect(customers.map((u) => u._id)).to.not.include(courier._id)
       customers.forEach((u) => expect(u.courierProfile).to.equal(null))

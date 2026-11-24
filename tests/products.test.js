@@ -1,5 +1,5 @@
 import { expect } from 'chai'
-import { api, expectSuccess, expectError } from './helpers/api.helper.js'
+import { api, expectSuccess, expectError, expectPage } from './helpers/api.helper.js'
 import { clearDatabase } from './helpers/db.helper.js'
 import { buildProduct, NON_EXISTENT_ID } from './helpers/fixtures.js'
 import { PRODUCT_STATUS } from '../src/constants/index.js'
@@ -21,10 +21,10 @@ describe('Products — /api/products', () => {
   })
 
   it('200: por defecto lista solo los disponibles; includeOutOfStock=true los incluye a todos', async () => {
-    const available = expectSuccess(await api.get('/api/products'))
+    const available = expectPage(await api.get('/api/products'))
     expect(available.map((p) => p._id)).to.deep.equal([withStock._id])
 
-    const all = expectSuccess(await api.get('/api/products').query({ includeOutOfStock: true }))
+    const all = expectPage(await api.get('/api/products').query({ includeOutOfStock: true }))
     expect(all.map((p) => p._id)).to.have.members([withStock._id, withoutStock._id])
   })
 

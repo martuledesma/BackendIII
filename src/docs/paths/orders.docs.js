@@ -1,5 +1,5 @@
 import { ORDER_STATUS, ORDER_PRIORITY, USER_ROLES, DELIVERY_STATUS } from '../../constants/index.js'
-import { errorResponses, successResponse, schemaRef, paramRef, arrayOf, jsonBody, SERVER_ERRORS } from '../helpers.js'
+import { errorResponses, successResponse, schemaRef, paramRef, paginatedOf, jsonBody, SERVER_ERRORS } from '../helpers.js'
 
 const TAG = 'Orders'
 const BASE = '/api/orders'
@@ -13,11 +13,13 @@ export const ordersPaths = {
       description: 'Devuelve los pedidos con los datos públicos del cliente (populate), del más nuevo al más viejo.',
       parameters: [
         { name: 'status', in: 'query', required: false, description: 'Filtra por estado del pedido', schema: { type: 'string', enum: Object.values(ORDER_STATUS) } },
-        { name: 'priority', in: 'query', required: false, description: 'Filtra por prioridad', schema: { type: 'string', enum: Object.values(ORDER_PRIORITY) } }
+        { name: 'priority', in: 'query', required: false, description: 'Filtra por prioridad', schema: { type: 'string', enum: Object.values(ORDER_PRIORITY) } },
+        { name: 'user', in: 'query', required: false, description: 'Filtra por cliente (id del usuario)', schema: { type: 'string', example: '6739f1c2a8b4e5d6f7a8b9c0' } },
+        paramRef('Page'), paramRef('Limit')
       ],
       responses: {
-        200: successResponse('Lista de pedidos', arrayOf('Order')),
-        ...errorResponses({ path: `${BASE}?status=PERDIDO`, method: 'GET' }, 'INVALID_STATUS', 'INVALID_PRIORITY', 'INVALID_QUERY_PARAM', ...SERVER_ERRORS)
+        200: successResponse('Página de pedidos', paginatedOf('Order')),
+        ...errorResponses({ path: `${BASE}?status=PERDIDO`, method: 'GET' }, 'INVALID_STATUS', 'INVALID_PRIORITY', 'INVALID_ID', 'INVALID_PAGINATION', 'INVALID_QUERY_PARAM', ...SERVER_ERRORS)
       }
     },
     post: {

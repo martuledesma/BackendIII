@@ -18,6 +18,16 @@ export const expectSuccess = (res, statusCode = 200) => {
   return res.body.payload
 }
 
+// Valida un listado paginado { items, pagination } y devuelve los items.
+export const expectPage = (res, statusCode = 200) => {
+  const payload = expectSuccess(res, statusCode)
+  expect(payload).to.have.all.keys('items', 'pagination')
+  expect(payload.items).to.be.an('array')
+  expect(payload.pagination).to.have.all.keys('page', 'limit', 'totalItems', 'totalPages', 'hasPrevPage', 'hasNextPage')
+  expect(payload.items.length).to.be.at.most(payload.pagination.limit)
+  return payload.items
+}
+
 // Valida el formato de error del middleware global y el código del diccionario. Devuelve res.body.error.
 export const expectError = (res, statusCode, code) => {
   expect(res.status, `Respuesta inesperada: ${JSON.stringify(res.body)}`).to.equal(statusCode)

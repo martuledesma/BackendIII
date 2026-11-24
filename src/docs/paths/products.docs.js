@@ -1,5 +1,5 @@
 import { PRODUCT_STATUS } from '../../constants/index.js'
-import { errorResponses, successResponse, schemaRef, paramRef, arrayOf, jsonBody, SERVER_ERRORS } from '../helpers.js'
+import { errorResponses, successResponse, schemaRef, paramRef, paginatedOf, jsonBody, SERVER_ERRORS } from '../helpers.js'
 
 const TAG = 'Products'
 const BASE = '/api/products'
@@ -14,11 +14,12 @@ export const productsPaths = {
       description: `Por defecto devuelve solo los productos ${PRODUCT_STATUS.AVAILABLE} (con stock).`,
       parameters: [
         { name: 'includeOutOfStock', in: 'query', required: false, description: 'true para incluir los productos sin stock', schema: { type: 'string', enum: ['true', 'false'], default: 'false' } },
-        { name: 'category', in: 'query', required: false, description: 'Filtra por categoría', schema: { type: 'string', example: 'embalaje' } }
+        { name: 'category', in: 'query', required: false, description: 'Filtra por categoría', schema: { type: 'string', example: 'embalaje' } },
+        paramRef('Page'), paramRef('Limit')
       ],
       responses: {
-        200: successResponse('Lista de productos', arrayOf('Product')),
-        ...errorResponses({ path: `${BASE}?includeOutOfStock=si`, method: 'GET' }, 'INVALID_FIELD', 'INVALID_QUERY_PARAM', ...SERVER_ERRORS)
+        200: successResponse('Página de productos', paginatedOf('Product')),
+        ...errorResponses({ path: `${BASE}?includeOutOfStock=si`, method: 'GET' }, 'INVALID_FIELD', 'INVALID_PAGINATION', 'INVALID_QUERY_PARAM', ...SERVER_ERRORS)
       }
     },
     post: {

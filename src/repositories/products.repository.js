@@ -10,12 +10,14 @@ const PUBLIC_PROJECTION = '-isDeleted'
 const isValidId = (id) => mongoose.isValidObjectId(id)
 
 export const productsRepository = {
-  getAll: async (filters = {}) => {
-    return ProductModel
-      .find({ ...filters, ...BASE_FILTER })
-      .select(PUBLIC_PROJECTION)
-      .sort({ createdAt: -1 })
-      .lean()
+  // Listado paginado: devuelve una página de documentos y el total que cumple el filtro.
+  getAll: async (filters = {}, { skip, limit }) => {
+    const query = { ...filters, ...BASE_FILTER }
+    const [items, total] = await Promise.all([
+      ProductModel.find(query).select(PUBLIC_PROJECTION).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).lean(),
+      ProductModel.countDocuments(query)
+    ])
+    return { items, total }
   },
 
   getById: async (id) => {

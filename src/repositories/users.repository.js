@@ -6,16 +6,20 @@ import UserModel from '../models/user.model.js'
 
 const BASE_FILTER = Object.freeze({ isDeleted: false })
 const PUBLIC_PROJECTION = '-password -isDeleted'
+// En los listados tampoco van los documentos subidos: se consultan con GET /api/users/:uid/documents.
+const LIST_PROJECTION = '-password -isDeleted -documents'
 
 const isValidId = (id) => mongoose.isValidObjectId(id)
 
 export const usersRepository = {
-  getAll: async (filters = {}) => {
-    return UserModel
-      .find({ ...filters, ...BASE_FILTER })
-      .select(PUBLIC_PROJECTION)
-      .sort({ createdAt: -1 })
-      .lean()
+  // Listado paginado: devuelve una página de documentos y el total que cumple el filtro.
+  getAll: async (filters = {}, { skip, limit }) => {
+    const query = { ...filters, ...BASE_FILTER }
+    const [items, total] = await Promise.all([
+      UserModel.find(query).select(LIST_PROJECTION).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).lean(),
+      UserModel.countDocuments(query)
+    ])
+    return { items, total }
   },
 
   getById: async (id) => {

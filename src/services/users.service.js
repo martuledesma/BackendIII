@@ -17,11 +17,12 @@ import {
 import { hashPassword } from '../utils/password.js'
 import { logger } from '../config/logger.js'
 import { isValidObjectId, findUnknownParams } from '../utils/validators.js'
+import { parsePagination, buildPage, PAGINATION_PARAMS } from '../utils/pagination.js'
 
 const ENTITY = 'usuario'
 const REQUIRED_FIELDS = ['firstName', 'lastName', 'email', 'password']
 const UPDATABLE_FIELDS = ['firstName', 'lastName', 'phone', 'role', 'courierProfile']
-const LIST_QUERY_PARAMS = ['role']
+const LIST_QUERY_PARAMS = ['role', ...PAGINATION_PARAMS]
 const MIN_PASSWORD_LENGTH = 8
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const VALID_ROLES = Object.values(USER_ROLES)
@@ -61,7 +62,9 @@ export const usersService = {
     const unknown = findUnknownParams(query, LIST_QUERY_PARAMS)
     if (unknown.length) throw new InvalidQueryParamError(unknown, LIST_QUERY_PARAMS)
     validateRole(query.role)
-    return usersRepository.getAll(query.role ? { role: query.role } : {})
+    const pagination = parsePagination(query)
+    const page = await usersRepository.getAll(query.role ? { role: query.role } : {}, pagination)
+    return buildPage(page, pagination)
   },
 
   getUserById: async (id) => findOrFail(id),

@@ -9,6 +9,7 @@
 // y recién ahí lo mueve a su carpeta definitiva. Si algo falla, el archivo temporal se borra:
 // nunca queda un archivo suelto sin entidad asociada.
 import { mkdirSync } from 'node:fs'
+import { readdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { randomBytes } from 'node:crypto'
 import multer from 'multer'
@@ -35,7 +36,16 @@ export const UPLOAD_DIRS = Object.freeze({
   DELIVERY_PROOFS: `${ROOT}/deliveries/proofs` // remitos, fotos y firmas de entregas
 })
 
+// Se ejecuta una sola vez al cargar el módulo (al arrancar), no durante las peticiones.
 Object.values(UPLOAD_DIRS).forEach((dir) => mkdirSync(dir, { recursive: true }))
+
+// Borra lo que haya quedado en uploads/tmp/ (por ejemplo, si el proceso se cortó en medio de una carga).
+// Se llama al arrancar, antes de aceptar peticiones. Devuelve cuántos archivos borró.
+export const cleanTmpUploads = async () => {
+  const files = await readdir(UPLOAD_DIRS.TMP)
+  await Promise.all(files.map((file) => rm(path.join(UPLOAD_DIRS.TMP, file), { force: true })))
+  return files.length
+}
 
 export const ALLOWED_LABELS = Object.values(ALLOWED_FILE_TYPES).map((type) => type.label)
 

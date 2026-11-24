@@ -11,6 +11,7 @@ import {
   MOCK_LIMITS,
   MOCK_DEFAULTS,
   RESPONSE_STATUS,
+  PAGINATION,
   USER_DOCUMENT_TYPES,
   DELIVERY_PROOF_TYPES,
   ALLOWED_FILE_TYPES,
@@ -58,6 +59,31 @@ export const schemas = {
           timestamp: { type: 'string', format: 'date-time', example: '2026-11-16T22:10:00.000Z' }
         }
       }
+    }
+  },
+
+  Pagination: {
+    type: 'object',
+    description: `Datos de la página. Como máximo ${PAGINATION.MAX_LIMIT} elementos por página.`,
+    properties: {
+      page: { type: 'integer', example: 1 },
+      limit: { type: 'integer', example: PAGINATION.DEFAULT_LIMIT },
+      totalItems: { type: 'integer', example: 37 },
+      totalPages: { type: 'integer', example: 4 },
+      hasPrevPage: { type: 'boolean', example: false },
+      hasNextPage: { type: 'boolean', example: true }
+    }
+  },
+  Health: {
+    type: 'object',
+    description: 'Estado de la API. No incluye información sensible.',
+    properties: {
+      status: { type: 'string', enum: ['ok', 'degraded'], example: 'ok' },
+      environment: { type: 'string', example: 'production' },
+      version: { type: 'string', example: '1.0.0' },
+      uptime: { type: 'integer', description: 'Segundos desde que arrancó el proceso', example: 3600 },
+      timestamp: { type: 'string', format: 'date-time', example: '2026-11-23T22:00:00.000Z' },
+      database: { type: 'string', enum: ['connected', 'connecting', 'disconnecting', 'disconnected'], example: 'connected' }
     }
   },
 
@@ -443,6 +469,14 @@ export const parameters = {
     required: false,
     description: `Cantidad a generar: entero entre 1 y ${MOCK_LIMITS.MAX_QTY}. Texto, decimales, cero, negativos o valores repetidos devuelven 400.`,
     schema: { type: 'integer', minimum: 1, maximum: MOCK_LIMITS.MAX_QTY, default: MOCK_LIMITS.DEFAULT_QTY }
+  },
+  Page: {
+    name: 'page', in: 'query', required: false, description: 'Número de página (desde 1)',
+    schema: { type: 'integer', minimum: 1, default: PAGINATION.DEFAULT_PAGE }
+  },
+  Limit: {
+    name: 'limit', in: 'query', required: false, description: `Elementos por página (máximo ${PAGINATION.MAX_LIMIT})`,
+    schema: { type: 'integer', minimum: 1, maximum: PAGINATION.MAX_LIMIT, default: PAGINATION.DEFAULT_LIMIT }
   },
   RoleFilter: {
     name: 'role', in: 'query', required: false, description: 'Filtra por rol',

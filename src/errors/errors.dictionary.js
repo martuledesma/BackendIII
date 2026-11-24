@@ -14,6 +14,8 @@ export const ERRORS = Object.freeze({
   INVALID_ID: entry('INVALID_ID', HTTP_STATUS.BAD_REQUEST, 'El id no tiene un formato válido'),
   INVALID_JSON: entry('INVALID_JSON', HTTP_STATUS.BAD_REQUEST, 'El cuerpo de la petición no es un JSON válido'),
   INVALID_QUERY_PARAM: entry('INVALID_QUERY_PARAM', HTTP_STATUS.BAD_REQUEST, 'La petición incluye parámetros no permitidos'),
+  INVALID_PAGINATION: entry('INVALID_PAGINATION', HTTP_STATUS.BAD_REQUEST, 'Los parámetros de paginación no son válidos'),
+  REQUEST_TOO_LARGE: entry('REQUEST_TOO_LARGE', HTTP_STATUS.PAYLOAD_TOO_LARGE, 'El cuerpo de la petición supera el tamaño máximo permitido'),
   INVALID_ROLE: entry('INVALID_ROLE', HTTP_STATUS.BAD_REQUEST, 'El rol indicado no existe'),
   INVALID_STATUS: entry('INVALID_STATUS', HTTP_STATUS.BAD_REQUEST, 'El estado indicado no es válido'),
   INVALID_PRIORITY: entry('INVALID_PRIORITY', HTTP_STATUS.BAD_REQUEST, 'La prioridad indicada no es válida'),
@@ -59,5 +61,6 @@ export const ERRORS = Object.freeze({
   MOCK_GENERATION_FAILED: entry('MOCK_GENERATION_FAILED', HTTP_STATUS.INTERNAL_SERVER_ERROR, 'Falló la generación de datos de prueba'),
   MOCK_SEED_FAILED: entry('MOCK_SEED_FAILED', HTTP_STATUS.INTERNAL_SERVER_ERROR, 'Falló la carga de datos de prueba en MongoDB'),
   DATABASE_ERROR: entry('DATABASE_ERROR', HTTP_STATUS.INTERNAL_SERVER_ERROR, 'Error al acceder a la base de datos'),
+  DATABASE_UNAVAILABLE: entry('DATABASE_UNAVAILABLE', HTTP_STATUS.SERVICE_UNAVAILABLE, 'La API está activa pero no tiene conexión con la base de datos'),
   INTERNAL_ERROR: entry('INTERNAL_ERROR', HTTP_STATUS.INTERNAL_SERVER_ERROR, 'Error interno del servidor')
 })

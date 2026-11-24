@@ -1,5 +1,5 @@
 import { expect } from 'chai'
-import { api, expectSuccess, expectError } from './helpers/api.helper.js'
+import { api, expectSuccess, expectError, expectPage } from './helpers/api.helper.js'
 import { clearDatabase } from './helpers/db.helper.js'
 import {
   buildOrder, createOrder, createCustomer, createCourier,
@@ -8,9 +8,10 @@ import {
 import { ORDER_STATUS, ORDER_PRIORITY, DELIVERY_STATUS, USER_ROLES } from '../src/constants/index.js'
 import { deliveriesRepository } from '../src/repositories/deliveries.repository.js'
 
+// Busca la entrega de un pedido con el filtro ?order= del listado.
 const findDeliveryOf = async (orderId) => {
-  const deliveries = expectSuccess(await api.get('/api/deliveries'))
-  return deliveries.find((d) => d.order._id === orderId)
+  const [delivery] = expectPage(await api.get('/api/deliveries').query({ order: orderId }))
+  return delivery
 }
 
 describe('Orders — /api/orders', () => {
@@ -86,7 +87,7 @@ describe('Orders — /api/orders', () => {
     })
 
     it('200: lista los pedidos con su estructura', async () => {
-      const orders = expectSuccess(await api.get('/api/orders'))
+      const orders = expectPage(await api.get('/api/orders'))
       expect(orders).to.be.an('array').that.is.not.empty
       orders.forEach((o) => {
         expect(o).to.include.keys('_id', 'user', 'items', 'total', 'status', 'priority')
@@ -96,10 +97,10 @@ describe('Orders — /api/orders', () => {
     })
 
     it('200: filtra por estado y prioridad', async () => {
-      const urgent = expectSuccess(await api.get('/api/orders').query({ status: ORDER_STATUS.PENDING, priority: ORDER_PRIORITY.URGENT }))
+      const urgent = expectPage(await api.get('/api/orders').query({ status: ORDER_STATUS.PENDING, priority: ORDER_PRIORITY.URGENT }))
       expect(urgent.map((o) => o._id)).to.deep.equal([order._id])
 
-      const delivered = expectSuccess(await api.get('/api/orders').query({ status: ORDER_STATUS.DELIVERED }))
+      const delivered = expectPage(await api.get('/api/orders').query({ status: ORDER_STATUS.DELIVERED }))
       expect(delivered).to.deep.equal([])
     })
 

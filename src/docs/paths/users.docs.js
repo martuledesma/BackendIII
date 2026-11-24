@@ -1,5 +1,5 @@
 import { USER_ROLES } from '../../constants/index.js'
-import { errorResponses, successResponse, schemaRef, paramRef, arrayOf, jsonBody, SERVER_ERRORS } from '../helpers.js'
+import { errorResponses, successResponse, schemaRef, paramRef, paginatedOf, jsonBody, SERVER_ERRORS } from '../helpers.js'
 
 const TAG = 'Users'
 const BASE = '/api/users'
@@ -11,11 +11,11 @@ export const usersPaths = {
     get: {
       tags: [TAG],
       summary: 'Listar usuarios',
-      description: 'Devuelve los usuarios activos (sin borrado lógico) ordenados del más nuevo al más viejo. Nunca incluye la contraseña.',
-      parameters: [paramRef('RoleFilter')],
+      description: 'Devuelve una página de usuarios activos (sin borrado lógico), del más nuevo al más viejo. Nunca incluye la contraseña; los documentos subidos se consultan en GET /api/users/{uid}/documents.',
+      parameters: [paramRef('RoleFilter'), paramRef('Page'), paramRef('Limit')],
       responses: {
-        200: successResponse('Lista de usuarios', arrayOf('User')),
-        ...errorResponses({ path: `${BASE}?role=cliente`, method: 'GET' }, 'INVALID_ROLE', 'INVALID_QUERY_PARAM', ...SERVER_ERRORS)
+        200: successResponse('Página de usuarios', paginatedOf('User')),
+        ...errorResponses({ path: `${BASE}?role=cliente`, method: 'GET' }, 'INVALID_ROLE', 'INVALID_PAGINATION', 'INVALID_QUERY_PARAM', ...SERVER_ERRORS)
       }
     },
     post: {

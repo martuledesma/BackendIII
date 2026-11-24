@@ -81,6 +81,24 @@ export class InvalidQueryParamError extends ValidationError {
   }
 }
 
+export class InvalidPaginationError extends ValidationError {
+  constructor (field, value, { min, max }) {
+    super(ERRORS.INVALID_PAGINATION, {
+      message: `"${field}" debe ser un entero${max ? ` entre ${min} y ${max}` : ` mayor o igual a ${min}`} (se recibió "${value}")`,
+      details: { field, value, min, max: max ?? null }
+    })
+  }
+}
+
+export class RequestTooLargeError extends AppError {
+  constructor (limit) {
+    super(ERRORS.REQUEST_TOO_LARGE, {
+      message: `El cuerpo JSON supera el tamaño máximo de ${limit}`,
+      details: { limit }
+    })
+  }
+}
+
 export class InvalidRoleError extends ValidationError {
   constructor (value, allowed) {
     super(ERRORS.INVALID_ROLE, {
@@ -184,6 +202,15 @@ export class CourierNotAssignedError extends ConflictError {
 
 export class LastAdminError extends ConflictError {
   constructor () { super(ERRORS.LAST_ADMIN) }
+}
+
+// ---------- Disponibilidad ----------
+
+export class DatabaseUnavailableError extends AppError {
+  constructor (health) {
+    super(ERRORS.DATABASE_UNAVAILABLE, { details: health })
+    this.isOperational = false
+  }
 }
 
 // ---------- Archivos ----------

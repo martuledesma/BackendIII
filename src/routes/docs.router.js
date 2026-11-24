@@ -1,14 +1,16 @@
 // Sirve la documentación. La especificación y las opciones viven en config/swagger.config.js.
 import { Router } from 'express'
 import swaggerUi from 'swagger-ui-express'
-import { swaggerSpec, swaggerUiOptions } from '../config/swagger.config.js'
+import { swaggerUiOptions } from '../config/swagger.config.js'
 
-const router = Router()
+export const createDocsRouter = (spec) => {
+  const router = Router()
 
-// Especificación OpenAPI en JSON (útil para importarla en Postman o Insomnia).
-router.get('/docs.json', (req, res) => res.json(swaggerSpec))
+  // Especificación OpenAPI en JSON (útil para importarla en Postman o Insomnia).
+  router.get('/docs.json', (req, res) => res.json(spec))
 
-// Swagger UI interactivo.
-router.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, swaggerUiOptions))
+  // Swagger UI interactivo.
+  router.use('/docs', swaggerUi.serve, swaggerUi.setup(spec, swaggerUiOptions))
 
-export default router
+  return router
+}

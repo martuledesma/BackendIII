@@ -48,11 +48,17 @@ const baseFormat = [
   timestamp({ format: 'YYYY-MM-DD HH:mm:ss' })
 ]
 
-export const getLoggerSettings = (nodeEnv) =>
-  ENVIRONMENT_SETTINGS[nodeEnv] ?? ENVIRONMENT_SETTINGS[ENVIRONMENTS.DEVELOPMENT]
+// LOG_LEVEL (opcional) reemplaza el nivel por defecto del entorno en la consola y en el archivo general.
+// logs/error.log siempre guarda solo error y fatal.
+export const getLoggerSettings = (nodeEnv, levelOverride = null) => {
+  const defaults = ENVIRONMENT_SETTINGS[nodeEnv] ?? ENVIRONMENT_SETTINGS[ENVIRONMENTS.DEVELOPMENT]
+  return levelOverride
+    ? { ...defaults, consoleLevel: levelOverride, fileLevel: levelOverride }
+    : defaults
+}
 
-export const createAppLogger = (nodeEnv = ENVIRONMENTS.DEVELOPMENT) => {
-  const settings = getLoggerSettings(nodeEnv)
+export const createAppLogger = (nodeEnv = ENVIRONMENTS.DEVELOPMENT, levelOverride = null) => {
+  const settings = getLoggerSettings(nodeEnv, levelOverride)
 
   const transports = [
     // Consola

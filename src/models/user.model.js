@@ -35,6 +35,9 @@ const userSchema = new mongoose.Schema(
   { timestamps: true, versionKey: false }
 )
 
+// Índices para los filtros y el orden de los listados.
+userSchema.index({ role: 1, isDeleted: 1, createdAt: -1 })
+
 const UserModel = mongoose.model('User', userSchema)
 
 export default UserModel

@@ -1,5 +1,5 @@
 import { expect } from 'chai'
-import { api, expectSuccess, expectError } from './helpers/api.helper.js'
+import { api, expectSuccess, expectError, expectPage } from './helpers/api.helper.js'
 import { clearDatabase, countDocuments } from './helpers/db.helper.js'
 import {
   USER_ROLES, ORDER_STATUS, ORDER_PRIORITY, DELIVERY_STATUS, MOCK_ENTITIES, MOCK_LIMITS
@@ -127,7 +127,7 @@ describe('Mocks — /api/mocks', () => {
       const result = expectSuccess(await api.post('/api/mocks/seed').query({ qty: 5 }), 201)
       expect(result).to.deep.equal({ insertados: 5, coleccion: MOCK_ENTITIES.USERS })
 
-      const users = expectSuccess(await api.get('/api/users'))
+      const users = expectPage(await api.get('/api/users'))
       expect(users).to.have.lengthOf(5)
       users.forEach((u) => expect(u.isMock).to.equal(true))
     })
@@ -151,8 +151,8 @@ describe('Mocks — /api/mocks', () => {
       expect(result).to.include({ insertados: 4, coleccion: MOCK_ENTITIES.ORDERS })
       expect(result.relacionados).to.have.property('deliveries')
 
-      const customerIds = expectSuccess(await api.get('/api/users').query({ role: USER_ROLES.USER })).map((u) => u._id)
-      const orders = expectSuccess(await api.get('/api/orders'))
+      const customerIds = expectPage(await api.get('/api/users').query({ role: USER_ROLES.USER })).map((u) => u._id)
+      const orders = expectPage(await api.get('/api/orders'))
       orders.forEach((o) => expect(customerIds).to.include(o.user._id))
     })
 
@@ -196,7 +196,7 @@ describe('Mocks — /api/mocks', () => {
       expect(eliminados).to.have.all.keys('deliveries', 'orders', 'users')
       expect(eliminados.orders).to.equal(5)
 
-      const remaining = expectSuccess(await api.get('/api/users'))
+      const remaining = expectPage(await api.get('/api/users'))
       expect(remaining.map((u) => u._id)).to.deep.equal([real._id])
     })
 

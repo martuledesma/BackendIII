@@ -45,6 +45,10 @@ const orderSchema = new mongoose.Schema(
   { timestamps: true, versionKey: false }
 )
 
+// Índices para los filtros y el orden de los listados.
+orderSchema.index({ status: 1, priority: 1, createdAt: -1 })
+orderSchema.index({ user: 1, createdAt: -1 })
+
 const OrderModel = mongoose.model('Order', orderSchema)
 
 export default OrderModel

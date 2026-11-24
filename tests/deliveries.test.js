@@ -1,5 +1,5 @@
 import { expect } from 'chai'
-import { api, expectSuccess, expectError } from './helpers/api.helper.js'
+import { api, expectSuccess, expectError, expectPage } from './helpers/api.helper.js'
 import { clearDatabase } from './helpers/db.helper.js'
 import { NON_EXISTENT_ID, INVALID_ID } from './helpers/fixtures.js'
 import { DELIVERY_STATUS, USER_ROLES, MOCK_ENTITIES } from '../src/constants/index.js'
@@ -15,7 +15,7 @@ describe('Deliveries — /api/deliveries', () => {
     do {
       const res = await api.post('/api/mocks/seed').query({ entity: MOCK_ENTITIES.ALL, qty: 10 })
       expect(res.status).to.equal(201)
-      deliveries = expectSuccess(await api.get('/api/deliveries'))
+      deliveries = expectPage(await api.get('/api/deliveries'))
     } while (deliveries.length === 0)
   })
   after(clearDatabase)
@@ -37,7 +37,7 @@ describe('Deliveries — /api/deliveries', () => {
 
     it('200: filtra por estado', async () => {
       const { status } = deliveries[0]
-      const filtered = expectSuccess(await api.get('/api/deliveries').query({ status }))
+      const filtered = expectPage(await api.get('/api/deliveries').query({ status }))
       expect(filtered).to.not.be.empty
       filtered.forEach((d) => expect(d.status).to.equal(status))
     })
