@@ -154,6 +154,7 @@ export const LOG_FILES = Object.freeze({
   ERROR_MAX_SIZE_BYTES: 5 * 1024 * 1024, // 5 MB
   ERROR_MAX_FILES: 5,
   COMBINED_PATTERN: 'logs/combined-%DATE%.log',
+  COMBINED_SYMLINK: 'combined.log', // logs/combined.log → archivo del día
   COMBINED_MAX_SIZE: '20m',
   COMBINED_RETENTION: '14d'
 })

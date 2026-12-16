@@ -9,3 +9,7 @@ export const getDeliveries = asyncHandler(async (req, res) => {
 export const getDeliveryById = asyncHandler(async (req, res) => {
   sendSuccess(res, await deliveriesService.getDeliveryById(req.params.did))
 })
+
+export const trackDelivery = asyncHandler(async (req, res) => {
+  sendSuccess(res, await deliveriesService.trackDelivery(req.params.trackingCode))
+})

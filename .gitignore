@@ -13,5 +13,7 @@ logs/*
 !logs/.gitkeep
 *.log
 
-# Archivos subidos por los usuarios (Multer). Nunca se suben al repo.
-uploads/
+# Archivos subidos por los usuarios (Multer). Nunca se suben al repo:
+# solo se versiona la carpeta vacía.
+uploads/*
+!uploads/.gitkeep

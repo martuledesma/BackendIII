@@ -48,6 +48,36 @@ describe('Deliveries — /api/deliveries', () => {
     })
   })
 
+  describe('GET /api/deliveries/tracking/:trackingCode (seguimiento)', () => {
+    it('200: devuelve el estado del envío sin datos del cliente', async () => {
+      const delivery = deliveries[0]
+      const tracking = expectSuccess(await api.get(`/api/deliveries/tracking/${delivery.trackingCode}`))
+
+      expect(tracking).to.have.all.keys('trackingCode', 'status', 'orderStatus', 'priority', 'estimatedDeliveryDate', 'deliveredAt', 'courier', 'lastUpdate')
+      expect(tracking).to.include({ trackingCode: delivery.trackingCode, status: delivery.status, orderStatus: delivery.order.status })
+      if (tracking.courier) expect(tracking.courier).to.have.all.keys('firstName', 'vehicle')
+      // Nada de datos personales ni ids internos.
+      const text = JSON.stringify(tracking)
+      expect(text).to.not.include(delivery.order.user)
+      expect(text).to.not.match(/@|email|shippingAddress|"_id"/)
+    })
+
+    it('200: el código no distingue mayúsculas', async () => {
+      const code = deliveries[0].trackingCode
+      const tracking = expectSuccess(await api.get(`/api/deliveries/tracking/${code.toLowerCase()}`))
+      expect(tracking.trackingCode).to.equal(code)
+    })
+
+    it('400 INVALID_TRACKING_CODE: formato inválido', async () => {
+      expectError(await api.get('/api/deliveries/tracking/123'), 400, 'INVALID_TRACKING_CODE')
+    })
+
+    it('404 TRACKING_NOT_FOUND: código inexistente', async () => {
+      const error = expectError(await api.get('/api/deliveries/tracking/SN-0000000000'), 404, 'TRACKING_NOT_FOUND')
+      expect(error.details).to.deep.equal({ trackingCode: 'SN-0000000000' })
+    })
+  })
+
   describe('GET /api/deliveries/:did', () => {
     it('200: devuelve la entrega consultada', async () => {
       const delivery = expectSuccess(await api.get(`/api/deliveries/${deliveries[0]._id}`))

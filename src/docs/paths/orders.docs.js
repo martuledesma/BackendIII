@@ -48,6 +48,27 @@ export const ordersPaths = {
         200: successResponse('Pedido encontrado', schemaRef('Order')),
         ...errorResponses({ path: '/api/orders/6739f1c2a8b4e5d6f7a8b9c0', method: 'GET' }, 'INVALID_ID', 'ORDER_NOT_FOUND', ...SERVER_ERRORS)
       }
+    },
+    put: {
+      tags: [TAG],
+      summary: 'Modificar un pedido',
+      description: `Modifica items, shippingAddress o priority (el resto de los campos se ignora). Solo mientras el pedido está **${ORDER_STATUS.PENDING}**; el total se recalcula. Después de confirmado, el pedido cambia únicamente por estados.`,
+      requestBody: jsonBody('OrderUpdateInput', { priority: ORDER_PRIORITY.URGENT, items: [{ title: 'Caja grande', unitPrice: 3000, quantity: 1 }] }),
+      responses: {
+        200: successResponse('Pedido actualizado', schemaRef('Order')),
+        ...errorResponses({ path: '/api/orders/6739f1c2a8b4e5d6f7a8b9c0', method: 'PUT' },
+          'INVALID_ID', 'NO_UPDATABLE_FIELDS', 'INVALID_FIELD', 'MISSING_FIELDS', 'INVALID_PRIORITY', 'INVALID_JSON',
+          'ORDER_NOT_FOUND', 'ORDER_NOT_EDITABLE', ...SERVER_ERRORS)
+      }
+    },
+    delete: {
+      tags: [TAG],
+      summary: 'Eliminar un pedido',
+      description: `Elimina un pedido **${ORDER_STATUS.PENDING}** (todavía no tiene entrega). Un pedido confirmado se cancela con PATCH /api/orders/{oid}/status y status ${ORDER_STATUS.CANCELLED}.`,
+      responses: {
+        204: { description: 'Pedido eliminado (sin contenido)' },
+        ...errorResponses({ path: '/api/orders/6739f1c2a8b4e5d6f7a8b9c0', method: 'DELETE' }, 'INVALID_ID', 'ORDER_NOT_FOUND', 'ORDER_NOT_EDITABLE', ...SERVER_ERRORS)
+      }
     }
   },
   '/api/orders/{oid}/status': {

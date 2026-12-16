@@ -23,6 +23,21 @@ export const deliveriesPaths = {
       }
     }
   },
+  '/api/deliveries/tracking/{trackingCode}': {
+    get: {
+      tags: [TAG],
+      summary: 'Seguimiento de un envío (tracking)',
+      description: 'Consulta pública por código de seguimiento. Devuelve el estado de la entrega y del pedido, la fecha estimada y el nombre y vehículo del repartidor. No expone datos del cliente (nombre, email ni dirección) ni ids internos. El código no distingue mayúsculas.',
+      parameters: [{
+        name: 'trackingCode', in: 'path', required: true, description: 'Código de seguimiento (SN- + 10 letras o números)',
+        schema: { type: 'string', pattern: '^SN-[A-Z0-9]{10}$', example: 'SN-5X1PBU00IZ' }
+      }],
+      responses: {
+        200: successResponse('Estado del envío', schemaRef('TrackingInfo')),
+        ...errorResponses({ path: '/api/deliveries/tracking/SN-0000000000', method: 'GET' }, 'INVALID_TRACKING_CODE', 'TRACKING_NOT_FOUND', ...SERVER_ERRORS)
+      }
+    }
+  },
   [BY_ID]: {
     parameters: [paramRef('DeliveryId')],
     get: {

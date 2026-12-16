@@ -289,6 +289,16 @@ export const schemas = {
     }
   },
 
+  OrderUpdateInput: {
+    type: 'object',
+    minProperties: 1,
+    description: `Campos modificables mientras el pedido está ${ORDER_STATUS.PENDING}. Al menos uno es obligatorio.`,
+    properties: {
+      items: { type: 'array', minItems: 1, items: ref('OrderItem') },
+      shippingAddress: ref('Address'),
+      priority: { type: 'string', enum: Object.values(ORDER_PRIORITY) }
+    }
+  },
   OrderStatusUpdateInput: {
     type: 'object',
     required: ['status'],
@@ -330,6 +340,28 @@ export const schemas = {
       proofs: { type: 'array', items: ref('FileMetadata'), description: 'Comprobantes subidos (solo metadatos)' },
       isMock,
       ...timestamps
+    }
+  },
+
+  TrackingInfo: {
+    type: 'object',
+    description: 'Seguimiento público de un envío. No incluye datos del cliente.',
+    properties: {
+      trackingCode: { type: 'string', example: 'SN-5X1PBU00IZ' },
+      status: { type: 'string', enum: Object.values(DELIVERY_STATUS), example: DELIVERY_STATUS.IN_TRANSIT },
+      orderStatus: { type: 'string', enum: Object.values(ORDER_STATUS), example: ORDER_STATUS.IN_TRANSIT },
+      priority: { type: 'string', enum: Object.values(ORDER_PRIORITY), example: ORDER_PRIORITY.HIGH },
+      estimatedDeliveryDate: { type: 'string', format: 'date-time' },
+      deliveredAt: { type: 'string', format: 'date-time', nullable: true },
+      courier: {
+        type: 'object',
+        nullable: true,
+        properties: {
+          firstName: { type: 'string', example: 'Luis' },
+          vehicle: { type: 'string', enum: Object.values(VEHICLE_TYPES), example: VEHICLE_TYPES.MOTORCYCLE }
+        }
+      },
+      lastUpdate: { type: 'string', format: 'date-time' }
     }
   },
 

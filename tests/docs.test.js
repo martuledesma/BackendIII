@@ -59,8 +59,9 @@ describe('Swagger — /api/docs', () => {
 
   // Coherencia con Swagger: todo GET por id documentado con 404 y 400 se comprueba contra la API real.
   describe('coherencia: los errores documentados son los que devuelve la API', () => {
+    // Rutas que terminan en un id (uid, pid, oid, did): el tracking usa un código, no un id.
     const byIdGets = () => Object.entries(spec.paths)
-      .filter(([path, item]) => /\{\w+\}$/.test(path) && item.get?.responses?.['404'])
+      .filter(([path, item]) => /\{\w*id\}$/i.test(path) && item.get?.responses?.['404'])
 
     it('GET por id inexistente → 404 con el código documentado', async () => {
       const endpoints = byIdGets()

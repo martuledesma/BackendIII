@@ -26,9 +26,17 @@ describe('Logger — /api/loggerTest', () => {
     expect(payload.archivos.errores).to.equal(LOG_FILES.ERROR)
   })
 
-  it('en test la consola solo muestra error y fatal, y el archivo general registra desde info', () => {
-    expect(payload.niveles.filter((n) => n.consola).map((n) => n.nivel)).to.have.members(['error', 'fatal'])
+  it('fuera de desarrollo la consola solo muestra fatal, y el archivo general registra desde info', () => {
+    expect(payload.niveles.filter((n) => n.consola).map((n) => n.nivel)).to.deep.equal(['fatal'])
     expect(payload.niveles.filter((n) => n.archivoGeneral).map((n) => n.nivel)).to.have.members(['info', 'warning', 'error', 'fatal'])
+  })
+
+  it('logs/combined.log apunta al archivo del día y registra la actividad (info, warning...)', async () => {
+    await wait(300)
+    const content = await readFile(`${LOG_FILES.DIR}/${LOG_FILES.COMBINED_SYMLINK}`, 'utf8')
+    expect(content).to.match(/\[info\]\s+Prueba de logger: evento normal del servidor/)
+    expect(content).to.match(/\[warning\]\s+Prueba de logger: pedido #A-102/)
+    expect(content).to.not.match(/\[debug\]/)
   })
 
   it('las líneas de error y fatal quedan escritas en logs/error.log, y las de info no', async () => {

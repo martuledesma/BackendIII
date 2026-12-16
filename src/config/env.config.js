@@ -55,6 +55,10 @@ const readBoolean = (key, defaultValue) => {
   return value.toLowerCase() === 'true'
 }
 
+// LOG_CONSOLE: la consola completa es solo para desarrollo. true la fuerza (por ejemplo en Docker,
+// para ver la actividad con `docker logs`); false la apaga también en desarrollo.
+const logConsole = readBoolean('LOG_CONSOLE', null)
+
 // LOG_LEVEL: si no se define, cada entorno usa su nivel por defecto (ver logger.factory.js).
 const logLevel = read('LOG_LEVEL')
 if (logLevel !== undefined && !(logLevel in LOG_LEVELS)) {
@@ -81,6 +85,7 @@ export const config = Object.freeze({
   nodeEnv,
   isProduction,
   logLevel: logLevel ?? null,
+  logConsole,
   publicUrl,
   features
 })

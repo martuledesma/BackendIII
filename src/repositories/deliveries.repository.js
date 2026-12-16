@@ -34,6 +34,16 @@ export const deliveriesRepository = {
       .lean()
   },
 
+  // Para el seguimiento público: solo estado del pedido y nombre y vehículo del repartidor.
+  getByTrackingCode: async (trackingCode) => {
+    return DeliveryModel
+      .findOne({ trackingCode })
+      .select('trackingCode status estimatedDeliveryDate deliveredAt order courier updatedAt')
+      .populate('order', 'status priority')
+      .populate('courier', 'firstName courierProfile.vehicle')
+      .lean()
+  },
+
   // Sin populate: lo usa la lógica de negocio para leer el estado y el repartidor.
   getByOrderId: async (orderId) => {
     if (!isValidId(orderId)) return null

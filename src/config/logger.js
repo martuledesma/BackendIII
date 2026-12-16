@@ -5,5 +5,5 @@
 import { config } from './env.config.js'
 import { createAppLogger, getLoggerSettings } from './logger.factory.js'
 
-export const logger = createAppLogger(config.nodeEnv, config.logLevel)
-export const loggerSettings = getLoggerSettings(config.nodeEnv, config.logLevel)
+export const logger = createAppLogger(config.nodeEnv, config.logLevel, config.logConsole)
+export const loggerSettings = getLoggerSettings(config.nodeEnv, config.logLevel, config.logConsole)

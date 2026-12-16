@@ -30,6 +30,21 @@ export const ordersRepository = {
     return ordersRepository.getById(created._id)
   },
 
+  update: async (id, changes) => {
+    if (!isValidId(id)) return null
+    return OrderModel
+      .findByIdAndUpdate(id, changes, { new: true, runValidators: true })
+      .populate('user', USER_PUBLIC_FIELDS)
+      .lean()
+  },
+
+  // Borrado físico: solo lo usa el service para pedidos PENDING (todavía sin entrega asociada).
+  deleteById: async (id) => {
+    if (!isValidId(id)) return false
+    const { deletedCount } = await OrderModel.deleteOne({ _id: id })
+    return deletedCount === 1
+  },
+
   updateStatus: async (id, status) => {
     if (!isValidId(id)) return null
     return OrderModel

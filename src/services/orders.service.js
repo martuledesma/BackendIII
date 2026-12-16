@@ -20,6 +20,8 @@ import {
   InvalidQueryParamError,
   OrderNotFoundError,
   UserNotFoundError,
+  NoUpdatableFieldsError,
+  OrderNotEditableError,
   InvalidStatusTransitionError,
   CourierNotAssignedError
 } from '../errors/index.js'
@@ -33,6 +35,7 @@ const VALID_PRIORITIES = Object.values(ORDER_PRIORITY)
 const LIST_QUERY_PARAMS = ['status', 'priority', 'user', ...PAGINATION_PARAMS]
 const REQUIRED_FIELDS = ['user', 'items', 'shippingAddress']
 const ADDRESS_FIELDS = ['street', 'city', 'province', 'zipCode']
+const UPDATABLE_FIELDS = ['items', 'shippingAddress', 'priority']
 
 // Regla de negocio: el total es la suma de precio unitario × cantidad. Nunca lo envía el cliente.
 export const calculateOrderTotal = (items) =>
@@ -66,6 +69,12 @@ const validateAddress = (address) => {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
+
+// Regla: un pedido solo se edita o elimina mientras está PENDING (todavía no tiene entrega).
+// Después cambia únicamente por estados (PATCH /:oid/status), para no dejar entregas inconsistentes.
+const ensureEditable = (order, action) => {
+  if (order.status !== ORDER_STATUS.PENDING) throw new OrderNotEditableError(String(order._id), order.status, action)
+}
 
 const findOrderOrFail = async (id) => {
   if (!isValidObjectId(id)) throw new InvalidIdError(ENTITY, id)
@@ -135,6 +144,36 @@ export const ordersService = {
   getOrderById: async (id) => findOrderOrFail(id),
 
   // Cambia el estado respetando ORDER_STATUS_TRANSITIONS y sincroniza la entrega.
+  // Edita ítems, dirección o prioridad de un pedido PENDING. El total se recalcula.
+  updateOrder: async (id, data = {}) => {
+    const changes = Object.fromEntries(Object.entries(data).filter(([key]) => UPDATABLE_FIELDS.includes(key)))
+    if (Object.keys(changes).length === 0) throw new NoUpdatableFieldsError(UPDATABLE_FIELDS)
+
+    const order = await findOrderOrFail(id)
+    ensureEditable(order, 'modificar')
+
+    if (changes.items !== undefined) {
+      changes.items = validateItems(changes.items)
+      changes.total = calculateOrderTotal(changes.items)
+    }
+    if (changes.shippingAddress !== undefined) changes.shippingAddress = validateAddress(changes.shippingAddress)
+    if (changes.priority !== undefined && !VALID_PRIORITIES.includes(changes.priority)) {
+      throw new InvalidPriorityError(changes.priority, VALID_PRIORITIES)
+    }
+
+    const updated = await ordersRepository.update(id, changes)
+    logger.info(`Pedido ${id} actualizado: ${Object.keys(changes).join(', ')}`)
+    return updated
+  },
+
+  // Elimina un pedido PENDING (no tiene entrega). Los confirmados se cancelan por estado.
+  deleteOrder: async (id) => {
+    const order = await findOrderOrFail(id)
+    ensureEditable(order, 'eliminar')
+    await ordersRepository.deleteById(id)
+    logger.info(`Pedido ${id} eliminado`)
+  },
+
   updateOrderStatus: async (id, data = {}) => {
     if (data.status === undefined) throw new MissingFieldsError(['status'])
     if (!VALID_STATUSES.includes(data.status)) throw new InvalidStatusError(ENTITY, data.status, VALID_STATUSES)

@@ -58,8 +58,8 @@ const fullSpec = {
     { name: 'Health', description: 'Estado de la API (para Docker, balanceadores y monitoreo)' },
     { name: 'Users', description: 'Usuarios: clientes (USER), repartidores (COURIER) y administradores (ADMIN)' },
     { name: 'Products', description: 'Catálogo de productos' },
-    { name: 'Orders', description: 'Pedidos de los clientes' },
-    { name: 'Deliveries', description: 'Entregas asociadas a pedidos y repartidores' },
+    { name: 'Orders', description: 'Envíos: pedidos de los clientes (CRUD y cambio de estado)' },
+    { name: 'Deliveries', description: 'Entregas de los envíos: repartidor, estado y seguimiento (tracking)' },
     { name: 'Uploads', description: 'Carga y descarga de archivos (multipart/form-data): documentos de usuario y comprobantes de entrega' },
     { name: 'Mocks', description: 'Generación de datos falsos (sin guardar) y carga controlada de datos de prueba en MongoDB' },
     { name: 'Logger', description: 'Herramienta interna para validar la configuración de logs. No es una funcionalidad del negocio.' }

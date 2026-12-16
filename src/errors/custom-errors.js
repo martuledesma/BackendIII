@@ -155,6 +155,21 @@ export class OrderNotFoundError extends NotFoundError {
   constructor (id) { super(ERRORS.ORDER_NOT_FOUND, { message: `No existe un pedido con id ${id}`, details: { id } }) }
 }
 
+export class InvalidTrackingCodeError extends ValidationError {
+  constructor (code, pattern) {
+    super(ERRORS.INVALID_TRACKING_CODE, {
+      message: `El código de seguimiento "${code}" no tiene un formato válido (ej. SN-AB12CD34EF)`,
+      details: { trackingCode: code, pattern }
+    })
+  }
+}
+
+export class TrackingNotFoundError extends NotFoundError {
+  constructor (code) {
+    super(ERRORS.TRACKING_NOT_FOUND, { message: `No existe un envío con el código ${code}`, details: { trackingCode: code } })
+  }
+}
+
 export class DeliveryNotFoundError extends NotFoundError {
   constructor (id) { super(ERRORS.DELIVERY_NOT_FOUND, { message: `No existe una entrega con id ${id}`, details: { id } }) }
 }
@@ -178,6 +193,15 @@ export class EmailAlreadyRegisteredError extends ConflictError {
 
 export class ProductCodeTakenError extends ConflictError {
   constructor (code) { super(ERRORS.PRODUCT_CODE_TAKEN, { message: `Ya existe un producto con el código ${code}`, details: { code } }) }
+}
+
+export class OrderNotEditableError extends ConflictError {
+  constructor (orderId, status, action) {
+    super(ERRORS.ORDER_NOT_EDITABLE, {
+      message: `No se puede ${action} el pedido ${orderId}: está en ${status} y solo se permite en PENDING. Para cancelarlo usá PATCH /api/orders/${orderId}/status`,
+      details: { orderId, status, allowedStatus: 'PENDING' }
+    })
+  }
 }
 
 export class InvalidStatusTransitionError extends ConflictError {

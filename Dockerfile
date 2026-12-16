@@ -1,27 +1,35 @@
-# ShipNow API — imagen de producción
-# Construir:  docker build -t shipnow-api .
-# Ejecutar:   docker run --rm -p 8080:8080 --env-file .env.production shipnow-api
+# ShipNow API — imagen de producción (multi-stage)
+#
+#   docker build -t shipnow-api .
+#   docker run --rm -p 8080:8080 --env-file .env.production shipnow-api
+#   (o, con MongoDB incluido: docker compose up --build)
 
-# Imagen base oficial de Node (LTS) sobre Alpine: liviana y con npm incluido.
-FROM node:22-alpine
+# ---------- Etapa 1: dependencias ----------
+# Instala solo las dependencias de producción. Esta etapa se descarta: a la imagen final
+# pasa únicamente node_modules (sin caché de npm ni archivos intermedios).
+FROM node:22-alpine AS deps
+WORKDIR /app
 
+# Si package*.json no cambia, Docker reutiliza esta capa y no vuelve a instalar.
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+
+# ---------- Etapa 2: imagen final ----------
+FROM node:22-alpine AS runtime
 WORKDIR /app
 
 # Valores por defecto de la imagen. Las variables reales (MONGODB_URI, etc.) llegan al ejecutar
-# el contenedor con --env-file o desde la plataforma: nunca se copian archivos .env a la imagen.
+# el contenedor (--env-file, environment de compose o la plataforma): nunca se copian archivos .env.
 ENV NODE_ENV=production \
     PORT=8080
 
-# 1) Dependencias primero: si package*.json no cambia, Docker reutiliza esta capa en cada build.
-#    `npm ci` instala exactamente lo del package-lock; --omit=dev deja afuera mocha, chai y supertest.
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+# Dependencias desde la etapa anterior + código de la app, con dueño el usuario sin privilegios `node`.
+COPY --from=deps --chown=node:node /app/node_modules ./node_modules
+COPY --chown=node:node package.json ./
+COPY --chown=node:node src ./src
 
-# 2) Código de la app (el .dockerignore deja afuera tests, .env, logs, uploads, .git, etc.).
-COPY src ./src
-
-# 3) Carpetas que la app escribe en tiempo de ejecución, y usuario sin privilegios de root.
-RUN mkdir -p logs uploads && chown -R node:node /app
+# Carpetas que la app escribe en tiempo de ejecución (en compose se montan como volúmenes).
+RUN mkdir -p logs uploads && chown node:node logs uploads
 USER node
 
 # Puerto en el que escucha la API dentro del contenedor (igual a PORT).

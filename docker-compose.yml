@@ -1,19 +1,51 @@
-# Alternativa a `docker run`: docker compose up --build
-# Usa las variables de .env.production y guarda logs y uploads en volúmenes,
-# para que no se pierdan al recrear el contenedor.
+# ShipNow con su propia base de datos:  docker compose up --build
+#
+# Levanta dos servicios:
+#   - mongo: MongoDB 7 con healthcheck (ping).
+#   - api:   la API, que NO arranca hasta que MongoDB esté sano (depends_on: service_healthy).
+# No hace falta ningún archivo .env: las variables tienen valores por defecto y se pueden
+# cambiar desde el entorno, por ejemplo:  API_PORT=3000 LOG_CONSOLE=true docker compose up
 services:
+  mongo:
+    image: mongo:7
+    container_name: shipnow-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
   api:
     build: .
     image: shipnow-api
     container_name: shipnow-api
-    env_file: .env.production
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
     ports:
-      - "8080:8080"
+      - "${API_PORT:-8080}:8080"
+    environment:
+      PORT: 8080
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/shipnow
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # La consola completa es para desarrollo; en producción la actividad queda en logs/.
+      # Con LOG_CONSOLE=true se ve también con `docker compose logs -f api`.
+      LOG_CONSOLE: ${LOG_CONSOLE:-false}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+      ENABLE_SWAGGER: ${ENABLE_SWAGGER:-true}
+      ENABLE_MOCKS: "false"
+      ENABLE_LOGGER_TEST: "false"
     volumes:
       - shipnow-logs:/app/logs
       - shipnow-uploads:/app/uploads
-    restart: unless-stopped
 
 volumes:
+  mongo-data:
   shipnow-logs:
   shipnow-uploads:

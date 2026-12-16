@@ -132,6 +132,60 @@ describe('Orders — /api/orders', () => {
     })
   })
 
+  describe('PUT /api/orders/:oid (modificar un envío)', () => {
+    let order
+
+    beforeEach(async () => {
+      order = await createOrder(customer._id)
+    })
+
+    it('200: modifica ítems y prioridad de un pedido PENDING y recalcula el total', async () => {
+      const items = [{ title: 'Caja grande', unitPrice: 3000, quantity: 3 }]
+      const updated = expectSuccess(await api.put(`/api/orders/${order._id}`).send({ items, priority: ORDER_PRIORITY.URGENT, total: 1 }))
+      expect(updated).to.deep.include({ _id: order._id, items, priority: ORDER_PRIORITY.URGENT, total: 9000, status: ORDER_STATUS.PENDING })
+      expect(expectSuccess(await api.get(`/api/orders/${order._id}`)).total).to.equal(9000)
+    })
+
+    it('400 NO_UPDATABLE_FIELDS: ningún campo modificable', async () => {
+      expectError(await api.put(`/api/orders/${order._id}`).send({ status: ORDER_STATUS.DELIVERED }), 400, 'NO_UPDATABLE_FIELDS')
+    })
+
+    it('400 INVALID_FIELD: ítems inválidos', async () => {
+      expectError(await api.put(`/api/orders/${order._id}`).send({ items: [] }), 400, 'INVALID_FIELD')
+    })
+
+    it('409 ORDER_NOT_EDITABLE: un pedido confirmado ya no se modifica', async () => {
+      await api.patch(`/api/orders/${order._id}/status`).send({ status: ORDER_STATUS.CONFIRMED })
+      const error = expectError(await api.put(`/api/orders/${order._id}`).send({ priority: ORDER_PRIORITY.LOW }), 409, 'ORDER_NOT_EDITABLE')
+      expect(error.details).to.include({ status: ORDER_STATUS.CONFIRMED, allowedStatus: ORDER_STATUS.PENDING })
+    })
+
+    it('404 ORDER_NOT_FOUND: pedido inexistente', async () => {
+      expectError(await api.put(`/api/orders/${NON_EXISTENT_ID}`).send({ priority: ORDER_PRIORITY.LOW }), 404, 'ORDER_NOT_FOUND')
+    })
+  })
+
+  describe('DELETE /api/orders/:oid (eliminar un envío)', () => {
+    it('204: elimina un pedido PENDING y después responde 404', async () => {
+      const order = await createOrder(customer._id)
+      const res = await api.delete(`/api/orders/${order._id}`)
+      expect(res.status).to.equal(204)
+      expect(res.body).to.deep.equal({})
+      expectError(await api.get(`/api/orders/${order._id}`), 404, 'ORDER_NOT_FOUND')
+    })
+
+    it('409 ORDER_NOT_EDITABLE: un pedido confirmado no se elimina (se cancela por estado)', async () => {
+      const order = await createOrder(customer._id)
+      await api.patch(`/api/orders/${order._id}/status`).send({ status: ORDER_STATUS.CONFIRMED })
+      expectError(await api.delete(`/api/orders/${order._id}`), 409, 'ORDER_NOT_EDITABLE')
+      expect(expectSuccess(await api.get(`/api/orders/${order._id}`)).status).to.equal(ORDER_STATUS.CONFIRMED)
+    })
+
+    it('404 ORDER_NOT_FOUND: pedido inexistente', async () => {
+      expectError(await api.delete(`/api/orders/${NON_EXISTENT_ID}`), 404, 'ORDER_NOT_FOUND')
+    })
+  })
+
   describe('PATCH /api/orders/:oid/status', () => {
     let order
 

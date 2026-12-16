@@ -56,6 +56,9 @@ const SAMPLE_ERRORS = Object.freeze({
   INVALID_PAGINATION: { message: '"limit" debe ser un entero entre 1 y 50 (se recibió "1000")', details: { field: 'limit', value: '1000', min: 1, max: 50 } },
   REQUEST_TOO_LARGE: { message: 'El cuerpo JSON supera el tamaño máximo de 100kb', details: { limit: '100kb' } },
   DATABASE_UNAVAILABLE: { message: 'La API está activa pero no tiene conexión con la base de datos', details: { status: 'degraded', environment: 'production', version: '1.0.0', uptime: 120, timestamp: '2026-11-23T22:00:00.000Z', database: 'disconnected' } },
+  ORDER_NOT_EDITABLE: { message: 'No se puede modificar el pedido 6739f1c2a8b4e5d6f7a8b9c0: está en CONFIRMED y solo se permite en PENDING. Para cancelarlo usá PATCH /api/orders/6739f1c2a8b4e5d6f7a8b9c0/status', details: { orderId: '6739f1c2a8b4e5d6f7a8b9c0', status: 'CONFIRMED', allowedStatus: 'PENDING' } },
+  INVALID_TRACKING_CODE: { message: 'El código de seguimiento "123" no tiene un formato válido (ej. SN-AB12CD34EF)', details: { trackingCode: '123', pattern: '^SN-[A-Z0-9]{10}$' } },
+  TRACKING_NOT_FOUND: { message: 'No existe un envío con el código SN-0000000000', details: { trackingCode: 'SN-0000000000' } },
   ROUTE_NOT_FOUND: { message: 'Ruta no encontrada: GET /api/no-existe', details: { method: 'GET', path: '/api/no-existe' } }
 })
 

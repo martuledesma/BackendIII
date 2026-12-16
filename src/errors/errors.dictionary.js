@@ -16,6 +16,7 @@ export const ERRORS = Object.freeze({
   INVALID_QUERY_PARAM: entry('INVALID_QUERY_PARAM', HTTP_STATUS.BAD_REQUEST, 'La petición incluye parámetros no permitidos'),
   INVALID_PAGINATION: entry('INVALID_PAGINATION', HTTP_STATUS.BAD_REQUEST, 'Los parámetros de paginación no son válidos'),
   REQUEST_TOO_LARGE: entry('REQUEST_TOO_LARGE', HTTP_STATUS.PAYLOAD_TOO_LARGE, 'El cuerpo de la petición supera el tamaño máximo permitido'),
+  INVALID_TRACKING_CODE: entry('INVALID_TRACKING_CODE', HTTP_STATUS.BAD_REQUEST, 'El código de seguimiento no tiene un formato válido'),
   INVALID_ROLE: entry('INVALID_ROLE', HTTP_STATUS.BAD_REQUEST, 'El rol indicado no existe'),
   INVALID_STATUS: entry('INVALID_STATUS', HTTP_STATUS.BAD_REQUEST, 'El estado indicado no es válido'),
   INVALID_PRIORITY: entry('INVALID_PRIORITY', HTTP_STATUS.BAD_REQUEST, 'La prioridad indicada no es válida'),
@@ -46,12 +47,14 @@ export const ERRORS = Object.freeze({
   PRODUCT_NOT_FOUND: entry('PRODUCT_NOT_FOUND', HTTP_STATUS.NOT_FOUND, 'El producto no existe'),
   USER_NOT_FOUND: entry('USER_NOT_FOUND', HTTP_STATUS.NOT_FOUND, 'El usuario no existe'),
   ORDER_NOT_FOUND: entry('ORDER_NOT_FOUND', HTTP_STATUS.NOT_FOUND, 'El pedido no existe'),
+  TRACKING_NOT_FOUND: entry('TRACKING_NOT_FOUND', HTTP_STATUS.NOT_FOUND, 'No existe un envío con ese código de seguimiento'),
   DELIVERY_NOT_FOUND: entry('DELIVERY_NOT_FOUND', HTTP_STATUS.NOT_FOUND, 'La entrega no existe'),
 
   // ---------- 409: conflictos con el estado actual ----------
   DUPLICATE_RESOURCE: entry('DUPLICATE_RESOURCE', HTTP_STATUS.CONFLICT, 'Ya existe un registro con un valor que debe ser único'),
   EMAIL_ALREADY_REGISTERED: entry('EMAIL_ALREADY_REGISTERED', HTTP_STATUS.CONFLICT, 'El email ya está registrado'),
   PRODUCT_CODE_TAKEN: entry('PRODUCT_CODE_TAKEN', HTTP_STATUS.CONFLICT, 'Ya existe un producto con ese código'),
+  ORDER_NOT_EDITABLE: entry('ORDER_NOT_EDITABLE', HTTP_STATUS.CONFLICT, 'El pedido ya no se puede modificar ni eliminar'),
   INVALID_STATUS_TRANSITION: entry('INVALID_STATUS_TRANSITION', HTTP_STATUS.CONFLICT, 'El cambio de estado no está permitido desde el estado actual'),
   COURIER_NOT_ASSIGNED: entry('COURIER_NOT_ASSIGNED', HTTP_STATUS.CONFLICT, 'La entrega del pedido todavía no tiene un repartidor asignado'),
   LAST_ADMIN: entry('LAST_ADMIN', HTTP_STATUS.CONFLICT, 'No se puede quitar o eliminar al último administrador'),

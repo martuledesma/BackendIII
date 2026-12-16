@@ -19,14 +19,20 @@ winston.addColors({
 })
 
 // Qué se registra en cada entorno.
-// - development: todo (desde debug) en consola; archivo general desde http.
-// - production: desde info en consola y en archivo general (sin debug ni http).
-// - test: consola casi silenciosa (solo error y fatal) para no ensuciar la salida de los tests.
+// - development: consola completa (desde debug, con colores); archivo general desde http.
+// - production: actividad en los archivos (desde info). La consola solo muestra fallas fatales.
+// - test: actividad en los archivos (desde info). La consola solo muestra fallas fatales.
+// La consola completa es solo para desarrollo; se puede forzar con LOG_CONSOLE=true (por ejemplo,
+// para ver la actividad con `docker logs`). Los fatales siempre salen por consola: si la app no puede
+// arrancar, el motivo tiene que verse aunque no haya acceso a los archivos.
 const ENVIRONMENT_SETTINGS = Object.freeze({
-  [ENVIRONMENTS.DEVELOPMENT]: { consoleLevel: 'debug', fileLevel: 'http', colors: true },
-  [ENVIRONMENTS.PRODUCTION]: { consoleLevel: 'info', fileLevel: 'info', colors: false },
-  [ENVIRONMENTS.TEST]: { consoleLevel: 'error', fileLevel: 'info', colors: false }
+  [ENVIRONMENTS.DEVELOPMENT]: { console: true, level: 'debug', fileLevel: 'http', colors: true },
+  [ENVIRONMENTS.PRODUCTION]: { console: false, level: 'info', fileLevel: 'info', colors: false },
+  [ENVIRONMENTS.TEST]: { console: false, level: 'info', fileLevel: 'info', colors: false }
 })
+
+// Nivel de la consola cuando está "apagada": solo fatal.
+const CONSOLE_OFF_LEVEL = 'fatal'
 
 // Ancho fijo para alinear los mensajes: "[warning] " ocupa 10 caracteres.
 const LEVEL_COLUMN_WIDTH = 10
@@ -48,22 +54,33 @@ const baseFormat = [
   timestamp({ format: 'YYYY-MM-DD HH:mm:ss' })
 ]
 
-// LOG_LEVEL (opcional) reemplaza el nivel por defecto del entorno en la consola y en el archivo general.
-// logs/error.log siempre guarda solo error y fatal.
-export const getLoggerSettings = (nodeEnv, levelOverride = null) => {
+/**
+ * Configuración efectiva del logger.
+ * @param {string} nodeEnv entorno
+ * @param {string|null} levelOverride LOG_LEVEL: reemplaza el nivel de la consola y del archivo general
+ * @param {boolean|null} consoleOverride LOG_CONSOLE: fuerza la consola completa (true) o solo fatal (false)
+ * logs/error.log siempre guarda solo error y fatal.
+ */
+export const getLoggerSettings = (nodeEnv, levelOverride = null, consoleOverride = null) => {
   const defaults = ENVIRONMENT_SETTINGS[nodeEnv] ?? ENVIRONMENT_SETTINGS[ENVIRONMENTS.DEVELOPMENT]
-  return levelOverride
-    ? { ...defaults, consoleLevel: levelOverride, fileLevel: levelOverride }
-    : defaults
+  const level = levelOverride ?? defaults.level
+  const consoleEnabled = consoleOverride ?? defaults.console
+  return {
+    consoleEnabled,
+    consoleLevel: consoleEnabled ? level : CONSOLE_OFF_LEVEL,
+    fileLevel: levelOverride ?? defaults.fileLevel,
+    colors: defaults.colors
+  }
 }
 
-export const createAppLogger = (nodeEnv = ENVIRONMENTS.DEVELOPMENT, levelOverride = null) => {
-  const settings = getLoggerSettings(nodeEnv, levelOverride)
+export const createAppLogger = (nodeEnv = ENVIRONMENTS.DEVELOPMENT, levelOverride = null, consoleOverride = null) => {
+  const settings = getLoggerSettings(nodeEnv, levelOverride, consoleOverride)
 
   const transports = [
-    // Consola
+    // Consola (completa solo en desarrollo; en el resto, solo fatal). error y fatal van a stderr.
     new winston.transports.Console({
       level: settings.consoleLevel,
+      stderrLevels: ['fatal', 'error'],
       format: settings.colors
         ? combine(...baseFormat, colorize(), lineFormat)
         : combine(...baseFormat, lineFormat)
@@ -80,9 +97,12 @@ export const createAppLogger = (nodeEnv = ENVIRONMENTS.DEVELOPMENT, levelOverrid
       format: combine(...baseFormat, lineFormat)
     }),
 
-    // logs/combined-AAAA-MM-DD.log → historial general, un archivo por día.
+    // logs/combined-AAAA-MM-DD.log → historial general (actividad), un archivo por día.
+    // logs/combined.log es un acceso directo (symlink) al archivo del día.
     // Se comprimen los días anteriores y se borran los de más de 14 días (o al superar 20 MB por archivo).
     new DailyRotateFile({
+      createSymlink: true,
+      symlinkName: LOG_FILES.COMBINED_SYMLINK,
       filename: LOG_FILES.COMBINED_PATTERN,
       datePattern: 'YYYY-MM-DD',
       level: settings.fileLevel,
